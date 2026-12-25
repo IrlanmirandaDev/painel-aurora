@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* Cores e fontes da identidade da Aurora (mesmas da landing page). */
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-titulo: 'Manrope', 'DM Sans', system-ui, sans-serif;
+  --font-serifa: Georgia, 'Times New Roman', serif;
+
+  --color-papel: #f8f8f3;
+  --color-faixa: #eff1e8;
+  --color-tinta: #1d342e;
+  --color-suave: #56645c;
+  --color-verde: #315d4c;
+  --color-verde-escuro: #24463a;
+  --color-lima: #d4e59e;
+  --color-areia: #ebe0cf;
+  --color-linha: #d9dfd2;
+  --color-erro: #a3341f;
+}
+
+@layer base {
+  body {
+    @apply bg-papel font-sans text-tinta antialiased;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-3 outline-offset-2 outline-verde;
+  }
+}
+
+@layer components {
+  .campo {
+    @apply block w-full rounded-lg border border-linha bg-white px-4 py-3 text-base text-tinta placeholder:text-suave/70 focus:border-verde focus:outline-none focus:ring-3 focus:ring-lima focus-within:border-verde focus-within:ring-3 focus-within:ring-lima;
+  }
+
+  .campo[aria-invalid='true'] {
+    @apply border-erro;
+  }
+
+  .botao {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Use junto com .botao: class="botao botao-escuro" */
+  .botao-escuro {
+    @apply bg-verde text-white hover:bg-verde-escuro;
+  }
+
+  .botao-claro {
+    @apply border border-linha bg-white text-verde hover:border-verde;
+  }
+}

@@ -1,0 +1,19 @@
+# Publicação no Render (Blueprint): um serviço web gratuito que entrega a API e a tela.
+# No plano gratuito o servidor desliga após 15 min sem visitas e o disco é apagado;
+# com DEMO=sim, os dados de demonstração são recriados sempre que ele liga.
+services:
+  - type: web
+    name: painel-aurora
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DEMO
+        value: sim
+      - key: TRUST_PROXY
+        value: "1"
