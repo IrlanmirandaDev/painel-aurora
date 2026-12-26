@@ -31,7 +31,7 @@ npm start
 ```
 
 `npm start` foi feito para hospedagem com HTTPS: o cookie de sessão só é gravado em conexão segura.
-Atrás de proxies, defina em `TRUST_PROXY` quantos ficam na frente do servidor (no Render, que fica atrás da Cloudflare, são 2). Para conferir, abra `/api/saude`: o campo `seuIp` tem de ser o seu IP público. Para testar em `http://localhost`, use `COOKIE_SEGURO=nao`. Veja `.env.example`.
+Atrás de proxies, defina em `TRUST_PROXY` quantos ficam na frente do servidor. No Render, que fica atrás da Cloudflare e de balanceadores internos, o `render.yaml` usa `IP_CABECALHO=cf-connecting-ip`: o IP real que a Cloudflare informa. Para conferir, abra `/api/saude`: o campo `seuIp` tem de ser o seu IP público. Para testar em `http://localhost`, use `COOKIE_SEGURO=nao`. Veja `.env.example`.
 
 ## Segurança
 - Senhas guardadas com scrypt e sal; o banco guarda só o hash do token de sessão.
@@ -63,7 +63,7 @@ Com `DEMO=sim`, o servidor fica pronto para ficar aberto na internet:
 - Os dados de exemplo são recriados ao iniciar, 30 minutos depois da última alteração e todo dia às 3h (horário da clínica), sempre a partir da semana atual. O aviso no topo da tela diz isso, e a tela de entrar e o cadastro de paciente pedem para não usar dados reais.
 - Quem estava logado na hora da restauração volta para o login com o motivo explicado.
 - Cada IP (no IPv6, cada bloco /64) pode fazer até 60 alterações a cada 10 minutos e 20 logins a cada 15 minutos. Há teto de registros (300 pacientes, 30 serviços, 10 profissionais, 3.000 atendimentos, 20.000 linhas de histórico) e de 500 sessões abertas por conta.
-- Atrás dos proxies da hospedagem, defina `TRUST_PROXY` com o número certo (no Render, 2): com o número errado, o servidor enxerga o IP do proxy e os limites deixam de valer por visitante (sem nenhum, o servidor avisa no log).
+- Atrás dos proxies da hospedagem, o servidor precisa enxergar o IP real do visitante (`TRUST_PROXY` ou `IP_CABECALHO`, veja `.env.example`); senão, enxerga o IP do proxy e os limites deixam de valer por visitante. Só use `IP_CABECALHO` atrás de um proxy que sempre sobrescreve esse cabeçalho.
 - `GET /api/saude` responde sem login, para o serviço de hospedagem saber se o servidor está no ar.
 
 ## Acessibilidade e desempenho

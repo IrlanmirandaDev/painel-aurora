@@ -30,7 +30,7 @@ if (demo) {
 const proxies = Number(process.env.TRUST_PROXY) || 0
 // Sem TRUST_PROXY atrás do proxy da hospedagem, todos os visitantes parecem ter o mesmo IP:
 // o limite de alterações e o de login passariam a valer para todos juntos.
-if (producao && demo && proxies === 0) {
+if (producao && demo && proxies === 0 && !process.env.IP_CABECALHO) {
   console.warn('ATENÇÃO: DEMO=sim em produção sem TRUST_PROXY. Atrás de um proxy (Render, Railway etc.), defina TRUST_PROXY=1.')
 }
 
@@ -39,6 +39,7 @@ const app = criarApp({
   producao,
   pastaTela: producao ? resolve('dist') : null,
   proxies,
+  cabecalhoIp: process.env.IP_CABECALHO || null,
   cookieSeguro: producao && process.env.COOKIE_SEGURO !== 'nao',
   demo,
 })

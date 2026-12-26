@@ -226,6 +226,17 @@ describe('proteções gerais', () => {
     expect(r.body.seuIp).toBe('198.51.100.20')
   })
 
+  it('com IP_CABECALHO, o limite usa o IP do cabeçalho (válido) e ignora valor inventado inválido', async () => {
+    const app = criarApp({ db, proxies: 1, cabecalhoIp: 'cf-connecting-ip' })
+    const ver = (h) => request(app).get('/api/saude').set(h).then((r) => r.body.seuIp)
+    expect(await ver({ 'CF-Connecting-IP': '198.51.100.7', 'X-Forwarded-For': '10.0.0.1' })).toBe('198.51.100.7')
+    expect(await ver({ 'CF-Connecting-IP': '<script>', 'X-Forwarded-For': '10.0.0.1' })).toBe('10.0.0.1')
+    const tentar = (ip) => request(app).post('/api/auth/login').set('CF-Connecting-IP', ip).send({ ...USUARIO_DEMO, senha: 'errada' })
+    for (let i = 0; i < 5; i++) await tentar('198.51.100.7')
+    expect((await tentar('198.51.100.7')).status).toBe(429)
+    expect((await tentar('198.51.100.8')).status).toBe(401) // outro visitante não é afetado
+  })
+
   it('cabeçalhos de isolamento e permissões', async () => {
     const r = await request(criarApp({ db })).get('/api/saude')
     expect(r.headers['permissions-policy']).toMatch(/camera=()/)

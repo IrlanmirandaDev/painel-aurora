@@ -15,6 +15,9 @@ services:
         value: "24"
       - key: DEMO
         value: sim
-      # Dois proxies na frente do servidor: Cloudflare e o balanceador do Render (conferido depois de publicar).
+      # O Render fica atrás da Cloudflare e de balanceadores internos (10.x), em número variável.
+      # A Cloudflare põe o IP real do visitante em CF-Connecting-IP e sempre sobrescreve esse cabeçalho.
+      - key: IP_CABECALHO
+        value: cf-connecting-ip
       - key: TRUST_PROXY
-        value: "2"
+        value: "1"

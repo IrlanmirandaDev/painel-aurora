@@ -1,6 +1,7 @@
 import express from 'express'
 import compression from 'compression'
 import { join } from 'node:path'
+import { isIP } from 'node:net'
 import { esquemaLogin, errosPorCampo } from '../shared/esquemas.js'
 import {
   COOKIE,
@@ -26,8 +27,16 @@ import { HORA_RESTAURAR } from './demo.js'
 // senão qualquer um troca de "IP" mandando um cabeçalho X-Forwarded-For inventado.
 // relogio: devolve a hora atual da clínica ('AAAA-MM-DD HH:MM'); os testes passam um relógio fixo.
 // demo: o modo demonstração de server/demo.js (null fora da demo pública).
-export function criarApp({ db, producao = false, pastaTela = null, proxies = 0, cookieSeguro = producao, relogio = agoraLocal, demo = null }) {
+// cabecalhoIp: nome de um cabeçalho que o proxy da hospedagem preenche com o IP real do visitante e
+// sempre sobrescreve (ex.: cf-connecting-ip, da Cloudflare, na frente do Render). Quando definido,
+// ele vale mais que o TRUST_PROXY, porque não depende de contar quantos proxies há no caminho.
+export function criarApp({ db, producao = false, pastaTela = null, proxies = 0, cabecalhoIp = null, cookieSeguro = producao, relogio = agoraLocal, demo = null }) {
   const app = express()
+  // IP do visitante usado nos limites. Só aceita um IP válido no cabeçalho; senão, usa o do Express.
+  const ipDe = (req) => {
+    const valor = cabecalhoIp && req.get(cabecalhoIp)?.trim()
+    return valor && isIP(valor) ? valor : req.ip
+  }
   const limitador = criarLimitador()
   const limitadorAlteracoes = demo && criarLimitador(demo.alteracoes)
   const limitadorEntradas = demo && criarLimitador(demo.entradas)
@@ -64,9 +73,9 @@ export function criarApp({ db, producao = false, pastaTela = null, proxies = 0, 
   })
 
   // Sem login: a hospedagem confere se o servidor está no ar, e a tela sabe se é a demo pública.
-  // seuIp: como o servidor enxerga quem pediu (o próprio IP de quem pede), para conferir se o
-  // TRUST_PROXY está certo atrás do proxy da hospedagem: tem de ser o IP público real do visitante.
-  app.get('/api/saude', (req, res) => res.json({ ok: true, demo: Boolean(demo), restauraAs: demo ? HORA_RESTAURAR : null, restauraAposMin: demo ? demo.ociosoMin : null, seuIp: req.ip }))
+  // seuIp: como o servidor enxerga quem pediu (o próprio IP de quem pede), para conferir se a
+  // configuração de proxy está certa na hospedagem: tem de ser o IP público real do visitante.
+  app.get('/api/saude', (req, res) => res.json({ ok: true, demo: Boolean(demo), restauraAs: demo ? HORA_RESTAURAR : null, restauraAposMin: demo ? demo.ociosoMin : null, seuIp: ipDe(req) }))
 
   // Alterações só aceitam JSON. Junto com o cookie SameSite, impede que outro site
   // envie um formulário escondido usando a sessão de quem está logado.
@@ -82,7 +91,7 @@ export function criarApp({ db, producao = false, pastaTela = null, proxies = 0, 
     // Demo pública: limite de alterações por IP (o login tem o limite dele)…
     app.use('/api', (req, res, next) => {
       if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || req.path.startsWith('/auth/')) return next()
-      const chave = chaveDoIp(req.ip)
+      const chave = chaveDoIp(ipDe(req))
       if (limitadorAlteracoes.bloqueado(chave)) {
         return res.status(429).json({ erro: 'Muitas alterações seguidas na demonstração. Espere alguns minutos.' })
       }
@@ -132,7 +141,7 @@ export function criarApp({ db, producao = false, pastaTela = null, proxies = 0, 
   // Autenticação
 
   app.post('/api/auth/login', async (req, res) => {
-    const chave = chaveDoIp(req.ip)
+    const chave = chaveDoIp(ipDe(req))
     if (limitador.bloqueado(chave) || (limitadorEntradas && limitadorEntradas.bloqueado(chave))) {
       return res.status(429).json({ erro: 'Muitas tentativas. Aguarde 15 minutos e tente de novo.' })
     }
