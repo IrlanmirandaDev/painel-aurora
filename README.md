@@ -1,6 +1,8 @@
 # Painel Aurora (projeto demonstrativo)
 
-Sistema de agendamentos da clínica fictícia Aurora Odontologia, a mesma da landing page (projeto separado; o link entra aqui depois da publicação).
+Sistema de agendamentos da clínica fictícia Aurora Odontologia, a mesma da [landing page](https://aurora-odontologia.netlify.app/) ([código](https://github.com/IrlanmirandaDev/clinica-aurora)).
+
+**Demonstração:** https://painel-aurora-j5mq.onrender.com/ (hospedagem gratuita: depois de um tempo sem visitas, o primeiro acesso pode levar cerca de 1 minuto).
 Clínica, pacientes, telefones e e-mails são fictícios: os telefones usam DDD 00 e os e-mails, o domínio reservado `.example`.
 
 **Stack:** React, Vite, React Router, TanStack Query, Tailwind CSS · Node, Express, SQLite nativo do Node · Zod · Vitest e Supertest.
@@ -27,7 +29,7 @@ npm start
 ```
 
 `npm start` foi feito para hospedagem com HTTPS: o cookie de sessão só é gravado em conexão segura.
-Atrás de um proxy (Render, Railway etc.), defina `TRUST_PROXY=1`. Para testar em `http://localhost`, use `COOKIE_SEGURO=nao`. Veja `.env.example`.
+Atrás de proxies, defina em `TRUST_PROXY` quantos ficam na frente do servidor (no Render, que fica atrás da Cloudflare, são 2). Para conferir, abra `/api/saude`: o campo `seuIp` tem de ser o seu IP público. Para testar em `http://localhost`, use `COOKIE_SEGURO=nao`. Veja `.env.example`.
 
 ## Segurança
 - Senhas guardadas com scrypt e sal; o banco guarda só o hash do token de sessão.
@@ -59,7 +61,7 @@ Com `DEMO=sim`, o servidor fica pronto para ficar aberto na internet:
 - Os dados de exemplo são recriados ao iniciar, 30 minutos depois da última alteração e todo dia às 3h (horário da clínica), sempre a partir da semana atual. O aviso no topo da tela diz isso, e a tela de entrar e o cadastro de paciente pedem para não usar dados reais.
 - Quem estava logado na hora da restauração volta para o login com o motivo explicado.
 - Cada IP (no IPv6, cada bloco /64) pode fazer até 60 alterações a cada 10 minutos e 20 logins a cada 15 minutos. Há teto de registros (300 pacientes, 30 serviços, 10 profissionais, 3.000 atendimentos, 20.000 linhas de histórico) e de 500 sessões abertas por conta.
-- Atrás do proxy da hospedagem, defina `TRUST_PROXY=1`: sem isso, todos os visitantes parecem ter o mesmo IP e os limites valeriam para todos juntos (o servidor avisa no log).
+- Atrás dos proxies da hospedagem, defina `TRUST_PROXY` com o número certo (no Render, 2): com o número errado, o servidor enxerga o IP do proxy e os limites deixam de valer por visitante (sem nenhum, o servidor avisa no log).
 - `GET /api/saude` responde sem login, para o serviço de hospedagem saber se o servidor está no ar.
 
 ## Acessibilidade e desempenho
@@ -73,7 +75,7 @@ Com `DEMO=sim`, o servidor fica pronto para ficar aberto na internet:
 - [x] 2. Cadastros de pacientes, serviços e profissionais
 - [x] 3. Agenda, regra de conflito e testes
 - [x] 4. Status, mensagem de confirmação e painel inicial
-- [ ] 5. Celular, acabamento e publicação: celular, acessibilidade, desempenho e modo de demonstração prontos; falta publicar
+- [x] 5. Celular, acessibilidade, desempenho, modo de demonstração e publicação
 
 ## Para uma versão real
 Dados de pacientes são dados de saúde (sensíveis na LGPD). Uma versão real precisa de: contrato e política de privacidade, backup automático, registro de quem acessou o quê, usuários por função e hospedagem no Brasil ou com garantias equivalentes.

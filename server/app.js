@@ -64,7 +64,9 @@ export function criarApp({ db, producao = false, pastaTela = null, proxies = 0, 
   })
 
   // Sem login: a hospedagem confere se o servidor está no ar, e a tela sabe se é a demo pública.
-  app.get('/api/saude', (_req, res) => res.json({ ok: true, demo: Boolean(demo), restauraAs: demo ? HORA_RESTAURAR : null, restauraAposMin: demo ? demo.ociosoMin : null }))
+  // seuIp: como o servidor enxerga quem pediu (o próprio IP de quem pede), para conferir se o
+  // TRUST_PROXY está certo atrás do proxy da hospedagem: tem de ser o IP público real do visitante.
+  app.get('/api/saude', (req, res) => res.json({ ok: true, demo: Boolean(demo), restauraAs: demo ? HORA_RESTAURAR : null, restauraAposMin: demo ? demo.ociosoMin : null, seuIp: req.ip }))
 
   // Alterações só aceitam JSON. Junto com o cookie SameSite, impede que outro site
   // envie um formulário escondido usando a sessão de quem está logado.

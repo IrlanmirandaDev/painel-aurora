@@ -15,5 +15,6 @@ services:
         value: "24"
       - key: DEMO
         value: sim
+      # Dois proxies na frente do servidor: Cloudflare e o balanceador do Render (conferido depois de publicar).
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"

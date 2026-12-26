@@ -85,9 +85,9 @@ describe('restauração da demo', () => {
 
 describe('servidor em modo demonstração', () => {
   it('/api/saude responde sem login e diz se é a demo', async () => {
-    expect((await request(criarApp({ db })).get('/api/saude')).body).toEqual({ ok: true, demo: false, restauraAs: null, restauraAposMin: null })
+    expect((await request(criarApp({ db })).get('/api/saude')).body).toMatchObject({ ok: true, demo: false, restauraAs: null, restauraAposMin: null })
     const demo = criarDemo(db)
-    expect((await request(criarApp({ db, demo })).get('/api/saude')).body).toEqual({ ok: true, demo: true, restauraAs: '03:00', restauraAposMin: 30 })
+    expect((await request(criarApp({ db, demo })).get('/api/saude')).body).toMatchObject({ ok: true, demo: true, restauraAs: '03:00', restauraAposMin: 30 })
   })
 
   it('quem estava logado na restauração ouve o motivo ao voltar', async () => {
@@ -218,6 +218,12 @@ describe('proteções gerais', () => {
     expect((await request(criarApp({ db })).post('/api/auth/login').send({ email: longo, senha: 'x' })).status).toBe(400)
     const cliente = await entrar(criarApp({ db }))
     expect((await cliente.post('/api/pacientes').send({ nome: 'Pessoa Teste', telefone: '(00) 90000-0000', email: longo })).status).toBe(400)
+  })
+
+  it('com TRUST_PROXY=2 (Cloudflare + Render), o IP é o que a Cloudflare viu, não o inventado', async () => {
+    const app = criarApp({ db, proxies: 2 })
+    const r = await request(app).get('/api/saude').set('X-Forwarded-For', '203.0.113.9, 198.51.100.20, 172.70.1.1')
+    expect(r.body.seuIp).toBe('198.51.100.20')
   })
 
   it('cabeçalhos de isolamento e permissões', async () => {
