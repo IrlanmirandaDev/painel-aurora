@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { esquemaLogin, errosPorCampo } from '../../shared/esquemas.js'
 import { ACESSOS_DEMO } from '../../shared/config.js'
 import { AVISO_ENTRAR, useEntrar, useUsuario } from '../usuario.js'
-import Marca, { AvisoDemo, DENTE } from '../componentes/Marca.jsx'
+import Marca, { AvisoDemo, DENTE, useSaude } from '../componentes/Marca.jsx'
 import Campo from '../componentes/Campo.jsx'
 import { useTituloAba } from '../titulo.js'
 
@@ -18,6 +18,10 @@ export default function Entrar() {
   const local = useLocation()
   const [dados, setDados] = useState({ email: '', senha: '' })
   const [erros, setErros] = useState({})
+  // As contas de demonstração só aparecem na demo pública (DEMO=sim) e em desenvolvimento:
+  // se este código for para um cliente de verdade, a senha não fica na tela.
+  const saude = useSaude()
+  const mostrarContas = import.meta.env.DEV || saude.data?.demo === true
   // Motivo de ter voltado ao login (gravado em main.jsx quando a API respondeu 401).
   const [aviso] = useState(() => sessionStorage.getItem(AVISO_ENTRAR))
   useEffect(() => sessionStorage.removeItem(AVISO_ENTRAR), [])
@@ -62,6 +66,7 @@ export default function Entrar() {
               </button>
             </form>
 
+            {mostrarContas && (
             <div className="mt-8 rounded-xl border border-linha bg-faixa p-5">
               <p className="font-bold">Contas de demonstração</p>
               <p className="mt-1 text-suave">A recepção cuida dos pacientes; a administração também altera serviços e equipe. Senha: {ACESSOS_DEMO[0].senha}</p>
@@ -82,6 +87,7 @@ export default function Entrar() {
                 ))}
               </div>
             </div>
+            )}
           </div>
         </main>
 

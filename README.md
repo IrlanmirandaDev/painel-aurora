@@ -21,6 +21,8 @@ Contas de demonstração (senha `demo1234`):
 - `admin@aurora.example`: administração, altera tudo
 - `recepcao@aurora.example`: recepção, cuida dos pacientes e só consulta serviços e equipe
 
+A tela de entrar só mostra essas contas no modo de demonstração (`DEMO=sim`) e em desenvolvimento; num servidor de produção normal, a senha não aparece.
+
 Produção (um servidor só, entregando a API e a tela):
 
 ```

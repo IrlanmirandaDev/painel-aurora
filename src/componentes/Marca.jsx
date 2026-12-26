@@ -20,9 +20,12 @@ export default function Marca({ claro = false }) {
   )
 }
 
+// Estado do servidor (sem login): diz se é a demo pública e quando os dados voltam ao original.
+export const useSaude = () => useQuery({ queryKey: ['saude'], queryFn: () => api('/saude'), staleTime: Infinity, retry: false })
+
 // Na demo pública (DEMO=sim no servidor), avisa também quando os dados voltam ao original.
 export function AvisoDemo() {
-  const saude = useQuery({ queryKey: ['saude'], queryFn: () => api('/saude'), staleTime: Infinity, retry: false })
+  const saude = useSaude()
   const hora = saude.data?.restauraAs && `${Number(saude.data.restauraAs.slice(0, 2))}h`
   const minutos = saude.data?.restauraAposMin
   return (
