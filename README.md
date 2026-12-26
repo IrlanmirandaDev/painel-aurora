@@ -7,6 +7,21 @@ Clínica, pacientes, telefones e e-mails são fictícios: os telefones usam DDD 
 
 **Stack:** React, Vite, React Router, TanStack Query, Tailwind CSS · Node, Express, SQLite nativo do Node · Zod · Vitest e Supertest.
 
+## Telas
+Painel inicial: atendimentos de hoje, confirmações do próximo dia, faltas e valor do mês.
+
+![Painel inicial com quatro indicadores, a lista de hoje e a lista para confirmar](docs/capturas/inicio.png)
+
+Agenda da semana, com uma cor por profissional, e um atendimento aberto com as ações e o histórico.
+
+![Agenda da semana de 28 de dezembro com os atendimentos de três profissionais](docs/capturas/agenda-semana.png)
+
+![Janela de um atendimento com paciente, horário, serviço, status, ações e histórico](docs/capturas/atendimento.png)
+
+No celular, a agenda do dia vira uma lista.
+
+<img src="docs/capturas/celular.png" width="300" alt="Agenda do dia no celular, em lista">
+
 ## Rodar
 Requer Node.js 22.22 ou mais novo.
 
